@@ -1,8 +1,9 @@
+namespace Ragkivio.Domain.Project;
+
 using System.Text.RegularExpressions;
 using Ragkivio.Domain.Common;
 using Ragkivio.Domain.Common.Exceptions;
-
-namespace Ragkivio.Domain.Project;
+using Ragkivio.Domain.Document;
 
 public enum Visibility
 {
@@ -44,7 +45,7 @@ public sealed class Project : Common.Entity
             }
 
             const int maxSize = 255;
-            if (value.Length > 255)
+            if (value.Length > maxSize)
                 throw new LengthTooBigException(nameof(Description), maxSize);
 
             field = value;
@@ -55,6 +56,8 @@ public sealed class Project : Common.Entity
 
     public Visibility Visibility { get; set; } = Visibility.PRIVATE;
 
+    public IReadOnlyList<Document> Documents { get; set; } = new List<Document>();
+
     public void Update(string name,
             string description,
             string? color,
@@ -64,5 +67,12 @@ public sealed class Project : Common.Entity
         this.Description = description;
         this.Color.ColorHex = color ?? this.Color.ColorHex;
         this.Visibility = visibility ?? this.Visibility;
+    }
+
+    public void AddDocuments(params Document[] documents)
+    {
+        var documentNotInserted = documents.Where(pre => !Documents.Contains(pre, new EntityComparer()))
+            .ToArray();
+        Documents = [..Documents, ..documentNotInserted];
     }
 }

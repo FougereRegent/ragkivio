@@ -1,9 +1,24 @@
 namespace Ragkivio.Application.Project.Services;
 
+using FluentResults;
+using Ragkivio.Application.Common.Errors;
+using Ragkivio.Domain.Document;
 using Ragkivio.Domain.Project;
 
 internal sealed class ProjectService(IProjectRepository projectRepository) : IProjectService
 {
+    private const string ressourceGetProject = "project.get";
+
+    public async Task<Result> AddDocumentInProject(Guid projectId, Document document, CancellationToken token)
+    {
+        var project = await projectRepository.GetByIdAsync(projectId, token);
+        if(project is null) {
+            return Result.Fail(new NotFoundError(ressourceGetProject, projectId.ToString()));
+        }
+
+        return Result.Ok();
+    }
+
     public IQueryable<Domain.Project.Project> GetAll() 
         => projectRepository.GetAll();
 

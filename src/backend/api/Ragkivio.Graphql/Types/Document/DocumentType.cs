@@ -6,6 +6,7 @@ public sealed class CreateDocumentInput
 {
     public IFile File { get; set; } = null!;
     public Guid ProjectId { get; set; }
+    public string? Name { get; set; } = string.Empty;
 }
 
 public sealed class CreateDocumentType : InputObjectType<CreateDocumentInput>

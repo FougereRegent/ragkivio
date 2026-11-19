@@ -3,6 +3,8 @@
     <PackageReference Include="FluentResults" />
     <PackageReference Include="FluentValidation" />
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
+    <PackageReference Include="Mime-Detective" />
+    <PackageReference Include="Mime-Detective.Definitions.Condensed" />
     <PackageReference Include="Riok.Mapperly" />
   </ItemGroup>
   <ItemGroup>

@@ -23,6 +23,25 @@ namespace Ragkivio.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("ProjectsDocuments", b =>
+                {
+                    b.Property<Guid>("ProjectId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("project_id");
+
+                    b.Property<Guid>("DocumentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("document_id");
+
+                    b.HasKey("ProjectId", "DocumentId")
+                        .HasName("pk_projects_documents");
+
+                    b.HasIndex("DocumentId")
+                        .HasDatabaseName("ix_projects_documents_document_id");
+
+                    b.ToTable("projects_documents", (string)null);
+                });
+
             modelBuilder.Entity("Ragkivio.Persistence.Document.Document", b =>
                 {
                     b.Property<Guid>("Id")
@@ -230,6 +249,23 @@ namespace Ragkivio.Persistence.Migrations
                         .HasDatabaseName("ix_users_auth_id");
 
                     b.ToTable("users", (string)null);
+                });
+
+            modelBuilder.Entity("ProjectsDocuments", b =>
+                {
+                    b.HasOne("Ragkivio.Persistence.Document.Document", null)
+                        .WithMany()
+                        .HasForeignKey("DocumentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_projects_documents_documents_documentid");
+
+                    b.HasOne("Ragkivio.Persistence.Project.Project", null)
+                        .WithMany()
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_projects_documents_projects_projectid");
                 });
 #pragma warning restore 612, 618
         }

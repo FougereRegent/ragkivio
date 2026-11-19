@@ -1,7 +1,9 @@
-using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Ragkivio.Persistence.Project;
+
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Ragkivio.Persistence.Document;
 
 internal sealed class ProjectConfiguration : IEntityTypeConfiguration<Project>
 {
@@ -27,7 +29,39 @@ internal sealed class ProjectConfiguration : IEntityTypeConfiguration<Project>
             .HasColumnName("is_shared")
             .HasDefaultValue(false);
 
-        builder.HasIndex(pre => new { pre.Name, pre.TenantId, pre.IsDelete, pre.CreatedAt })
+        builder.HasMany(pre => pre.Documents)
+            .WithMany(doc => doc.Projects)
+            .UsingEntity<Dictionary<string, object>>(
+                "ProjectsDocuments",
+                j => j.HasOne<Document>()
+                    .WithMany()
+                    .HasForeignKey("DocumentId"),
+
+                j => j.HasOne<Project>()
+                    .WithMany()
+                    .HasForeignKey("ProjectId"),
+
+                j =>
+                {
+                    j.ToTable("projects_documents");
+
+                    j.IndexerProperty<Guid>("ProjectId")
+                        .HasColumnName("project_id");
+
+                    j.IndexerProperty<Guid>("DocumentId")
+                        .HasColumnName("document_id");
+
+                    j.HasKey("ProjectId", "DocumentId");
+                });
+
+
+        builder.HasIndex(pre => new
+        {
+            pre.Name,
+            pre.TenantId,
+            pre.IsDelete,
+            pre.CreatedAt
+        })
             .IsUnique();
     }
 }

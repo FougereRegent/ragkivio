@@ -30,8 +30,9 @@ public static class DocumentCreateMutation
 
         var createDocumentRequest = new CreateDocumentRequest(
                 Title: file.Name,
-                Content: currentFileStream,
-                ProjectId: input.ProjectId
+                FileName: file.Name,
+                ProjectId: input.ProjectId,
+                Content: currentFileStream
                 );
 
         var result = await createDocumentUseCase.HandleAsync(
