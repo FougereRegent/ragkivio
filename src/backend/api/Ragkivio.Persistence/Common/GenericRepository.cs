@@ -81,7 +81,7 @@ internal abstract class GenericRepository<T_IN, T_OUT> : Domain.Common.IGenericR
     public IQueryable<T_OUT> GetAll() =>
         ProjectionToDomain(_dbSet.AsQueryable());
 
-    public async Task<T_OUT?> GetByIdAsync(Guid id, CancellationToken token = default)
+    public async virtual Task<T_OUT?> GetByIdAsync(Guid id, CancellationToken token = default)
     {
         var result = await _dbSet.FirstOrDefaultAsync(pre => pre.Id == id, token);
         return result is not null ? ToDomain(result) : null;

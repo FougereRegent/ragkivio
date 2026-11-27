@@ -9,5 +9,5 @@ public interface IProjectService
     IQueryable<Project> GetAll();
     Task<bool> ProjectAlreadyExistAsync(string name, CancellationToken token);
     Task<bool> ProjectAlreadyExistAsync(Guid id, CancellationToken token);
-    Task<Result> AddDocumentInProject(Guid projectId, Document document, CancellationToken token);
+    Task<Result<Project>> AddDocumentInProject(Guid projectId, Document document, CancellationToken token);
 }

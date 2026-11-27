@@ -1,3 +1,5 @@
+using Ragkivio.Persistence.Document;
+
 namespace Ragkivio.Persistence.Project;
 
 using Ragkivio.Domain.Common;
@@ -7,6 +9,7 @@ using ProjectDomain = Ragkivio.Domain.Project.Project;
 using ProjectPersistence = Ragkivio.Persistence.Project.Project;
 
 [Mapper]
+[UseStaticMapper(typeof(DocumentMapper))]
 internal static partial class ProjectMapper
 {
     [MapProperty(nameof(ProjectPersistence.Color), nameof(ProjectDomain.Color), Use = nameof(MapColor))]

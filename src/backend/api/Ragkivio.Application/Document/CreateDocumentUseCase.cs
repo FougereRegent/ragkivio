@@ -6,11 +6,14 @@ using Ragkivio.Application.Document.Dto;
 using Ragkivio.Domain.Document;
 using Ragkivio.Application.Common.Errors;
 using Ragkivio.Application.Document.Services;
-using Ragkivio.Domain.Document.DomainEvent;
+using Ragkivio.Application.Project.Services;
+using Ragkivio.Domain.Project;
 
 public sealed class CreateDocumentUseCase(IDocumentRepository documentRepository,
         IDocumentService documentService,
         IFileStorageService fileStorageService,
+        IProjectService projectService,
+        IProjectRepository projectRepository,
         IUnitOfWork unitOfWork) : IUseCaseAsync<Document, CreateDocumentRequest>
 {
     private const string ressource = "document.create";
@@ -32,16 +35,15 @@ public sealed class CreateDocumentUseCase(IDocumentRepository documentRepository
         document = resultDocument.Value;
         await StoreDocument(document, token);
 
-        try
+        if (input.ProjectId == Guid.Empty)
         {
-            await unitOfWork.ExecuteAsync(async () =>
-            {
-                document = await documentRepository.SaveAsync(document, token);
-            });
+            var result = await SaveInGlobalSpace(document, token);
+            document = result.Value;
         }
-        catch
+        else
         {
-            throw;
+            var result = await SaveInProject(input.ProjectId, document, token);
+            document = result.Value;
         }
 
         return document!;
@@ -57,5 +59,47 @@ public sealed class CreateDocumentUseCase(IDocumentRepository documentRepository
                     MimeType: document.Metadata.MimeType
                     ),
                 token);
+    }
+
+    private async Task<Result<Document>> SaveInProject(Guid projectId, Document document, CancellationToken token)
+    {
+        var addDocumentInProjectResult = await projectService.AddDocumentInProject(projectId, document, token);
+
+        if (addDocumentInProjectResult.IsFailed)
+        {
+            return Result.Fail(addDocumentInProjectResult.Errors);
+        }
+
+        var project = addDocumentInProjectResult.Value;
+        try
+        {
+            await unitOfWork.ExecuteAsync(async () =>
+            {
+                await projectRepository.UpdateAsync(project, token);
+            });
+        }
+        catch
+        {
+            throw;
+        }
+
+        return project.Documents.First(pre => pre.Metadata.CheckSum == document.Metadata.CheckSum);
+    }
+
+    private async Task<Result<Document>> SaveInGlobalSpace(Document document, CancellationToken token)
+    {
+        try
+        {
+            await unitOfWork.ExecuteAsync(async () =>
+            {
+                document = await documentRepository.SaveAsync(document, token);
+            });
+        }
+        catch
+        {
+            throw;
+        }
+
+        return document;
     }
 }

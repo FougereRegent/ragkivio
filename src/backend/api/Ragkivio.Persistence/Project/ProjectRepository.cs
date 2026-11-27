@@ -15,6 +15,14 @@ internal sealed class ProjectRepository : GenericRepository<ProjectPersistence, 
 
     }
 
+    public async override Task<ProjectDomain?> GetByIdAsync(Guid id, CancellationToken token = default(CancellationToken))
+    {
+        var result = await _dbSet.Include(pre => pre.Documents)
+            .FirstOrDefaultAsync(pre => pre.Id == id, token);
+
+        return result is not null ? ToDomain(result) : null;
+    }
+
     private protected override void HydratePersistenceEntity(ProjectDomain domainEntity, ProjectPersistence persistenceEntity)
     {
         ProjectMapper.Hydrate(domainEntity, persistenceEntity);
@@ -35,7 +43,8 @@ internal sealed class ProjectRepository : GenericRepository<ProjectPersistence, 
         return ProjectMapper.ToPersistence(entity);
     }
 
-    public async Task<ProjectDomain?> GetByNameAsync(string name, CancellationToken token)  =>
-        await this.GetAll().FirstOrDefaultAsync(pre => pre.Name == name, token);
-   
+    public async Task<ProjectDomain?> GetByNameAsync(string name, CancellationToken token) =>
+        await this.GetAll().Include(pre => pre.Documents)
+            .FirstOrDefaultAsync(pre => pre.Name == name, token);
+
 }
