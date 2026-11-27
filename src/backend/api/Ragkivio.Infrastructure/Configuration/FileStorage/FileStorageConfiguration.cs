@@ -2,6 +2,7 @@ using Amazon.Runtime;
 using Amazon.S3;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Ragkivio.Application.Document.Services;
 using Ragkivio.Infrastructure.Common;
 using Ragkivio.Infrastructure.FileStorage;
 
@@ -16,7 +17,7 @@ public static class FileStorageConfiguration
             serviceCollection.AddOptions<FileStorageOption>()
                 .BindConfiguration(FileStorageOption.CONFIGURATION_KEY)
                 .ValidateOnStart();
-            
+
             serviceCollection.AddSingleton<IAmazonS3>(serviceProvider =>
             {
                 var fileStorageOption = serviceProvider.GetRequiredService<IOptions<FileStorageOption>>()
@@ -37,7 +38,8 @@ public static class FileStorageConfiguration
                         );
             });
 
-            serviceCollection.AddKeyedTransient<IInit, InitFileStorage>(InitName.InitStorage);
+            serviceCollection.AddKeyedTransient<IInit, InitFileStorage>(InitName.InitStorage)
+                .AddTransient<IFileStorageService, FileStorageService>();
             return serviceCollection;
         }
     }

@@ -10,6 +10,7 @@ using Ragkivio.Domain.Document.DomainEvent;
 
 public sealed class CreateDocumentUseCase(IDocumentRepository documentRepository,
         IDocumentService documentService,
+        IFileStorageService fileStorageService,
         IUnitOfWork unitOfWork) : IUseCaseAsync<Document, CreateDocumentRequest>
 {
     private const string ressource = "document.create";
@@ -29,17 +30,13 @@ public sealed class CreateDocumentUseCase(IDocumentRepository documentRepository
         }
 
         document = resultDocument.Value;
-        document.AddDomainEvent(new CreateDocumentEvent
-        {
-            Title = document.Title,
-            MimeType = document.Metadata.MimeType,
-            Key = documentService.CreateKeyStorage(input.FileName),
-        });
+        await StoreDocument(document, token);
+
         try
         {
             await unitOfWork.ExecuteAsync(async () =>
             {
-                await documentRepository.SaveAsync(document, token);
+                document = await documentRepository.SaveAsync(document, token);
             });
         }
         catch
@@ -48,5 +45,17 @@ public sealed class CreateDocumentUseCase(IDocumentRepository documentRepository
         }
 
         return document!;
+    }
+
+
+    private async Task StoreDocument(Document document, CancellationToken token)
+    {
+        var key = documentService.CreateKeyStorage(document.Metadata.FileName);
+        await fileStorageService.SaveFileAsync(new FileInputReferenceKey(
+                    Key: key,
+                    Content: document.Content,
+                    MimeType: document.Metadata.MimeType
+                    ),
+                token);
     }
 }

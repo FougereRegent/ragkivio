@@ -35,6 +35,7 @@ internal sealed class DocumentService : IDocumentService
         {
             Title = requestDocument.Title,
             Status = DocumentStatus.None,
+            Content = stream,
             Metadata = new DocumentMetadata
             {
                 Size = GetTotalLentgth(stream),
@@ -59,19 +60,20 @@ internal sealed class DocumentService : IDocumentService
 
     private string? GetMimeType(Stream content)
     {
-        content.Position = 0;
+        content.Seek(0, SeekOrigin.Begin);
         var result = _inspector.Inspect(content);
-        content.Position = 0;
         var mimes = result.ByMimeType()
             .Select(pre => pre.MimeType);
+        content.Seek(0, SeekOrigin.Begin);
         return mimes.FirstOrDefault();
     }
 
     private string GetChecksum(Stream content)
     {
-        content.Position = 0;
+        content.Seek(0, SeekOrigin.Begin);
         using var sha256 = SHA256.Create();
         byte[] byteResult = sha256.ComputeHash(content);
+        content.Seek(0, SeekOrigin.Begin);
         return Encoding.UTF8.GetString(byteResult);
     }
 

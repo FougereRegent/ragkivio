@@ -7,9 +7,9 @@ using Ragkivio.Application.Common;
 using Ragkivio.Application.Document.Services;
 using Ragkivio.Infrastructure.Configuration.FileStorage;
 
-internal sealed class FileStorageService(IAmazonS3 amazonS3, IOptions<FileStorageOption> configuration)
+internal sealed class FileStorageService(IAmazonS3 amazonS3, IOptions<FileStorageOption> configuration) : IFileStorageService
 {
-    internal async Task SaveFileAsync(FileInputReferenceKey referenceKey, CancellationToken token)
+    public async Task SaveFileAsync(FileInputReferenceKey referenceKey, CancellationToken token)
     {
         var bucketName = configuration.Value.BucketName;
 
@@ -34,7 +34,7 @@ internal sealed class FileStorageService(IAmazonS3 amazonS3, IOptions<FileStorag
         }
     }
 
-    internal async Task<Stream> GetFileAsync(FileReferenceKey referenceKey, CancellationToken token)
+    public async Task<Stream> GetFileAsync(FileReferenceKey referenceKey, CancellationToken token)
     {
         var bucketName = configuration.Value.BucketName;
 

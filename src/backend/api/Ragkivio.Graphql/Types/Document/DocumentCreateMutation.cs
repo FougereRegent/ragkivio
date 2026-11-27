@@ -5,6 +5,8 @@ using Ragkivio.Application.Document;
 using Ragkivio.Application.Document.Dto;
 using Ragkivio.Domain.Document;
 using Ragkivio.Graphql.Common;
+using Ragkivio.Graphql.Middleware;
+
 public static class DocumentCreateMutation
 {
     extension(IObjectTypeDescriptor<Mutation> descriptor)
@@ -13,6 +15,7 @@ public static class DocumentCreateMutation
         {
             descriptor.Field("createDocument")
                 .Argument("input", a => a.Type<CreateDocumentType>())
+                .Use<CurrentUserMiddleware>()
                 .Resolve(HandleAsync)
                 .Type<DocumentType>();
             return descriptor;
@@ -29,7 +32,7 @@ public static class DocumentCreateMutation
         await file.CopyToAsync(currentFileStream, ctx.RequestAborted);
 
         var createDocumentRequest = new CreateDocumentRequest(
-                Title: file.Name,
+                Title: input.Name ?? file.Name,
                 FileName: file.Name,
                 ProjectId: input.ProjectId,
                 Content: currentFileStream
