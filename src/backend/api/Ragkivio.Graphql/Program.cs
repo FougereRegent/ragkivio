@@ -1,7 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Ragkivio.Graphql.Configuration;
+using Ragkivio.Graphql.Endpoints;
 using Ragkivio.Infrastructure.Common;
 using Ragkivio.Persistence;
+using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -27,6 +29,15 @@ app.UseEndpoints(endpoints =>
 {
     endpoints.MapGraphQL();
 });
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+    app.MapScalarApiReference();
+}
+
+var api = app.MapGroup("/api");
+api.MapEndpoints();
 
 app.RunWithGraphQLCommands(args);
 

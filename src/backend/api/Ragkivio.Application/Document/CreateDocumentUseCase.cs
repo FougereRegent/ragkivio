@@ -77,8 +77,8 @@ public sealed class CreateDocumentUseCase(IDocumentRepository documentRepository
             {
                 await projectRepository.UpdateAsync(project, token);
             });
-        }
-        catch
+    }
+    catch
         {
             throw;
         }

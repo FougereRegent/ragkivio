@@ -1,7 +1,10 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Options;
+using Ragkivio.Graphql.Endpoints.Documents;
 using Ragkivio.Graphql.Options;
 using Ragkivio.Graphql.Types;
+using Scalar.AspNetCore;
+using Scalar;
 
 namespace Ragkivio.Graphql.Configuration.Presentation;
 
@@ -11,19 +14,22 @@ public static class PresentationConfiguration
     {
         public IServiceCollection AddPresentation()
         {
-            services.AddAuthentication(static options =>
-            {
-                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-            })
-            .AddJwtBearer();
-
             services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
                 .Configure<IOptions<AuthOption>>((options, auth) =>
                 {
                     options.Authority = auth.Value.Authority;
                     options.Audience = auth.Value.Audience;
                 });
+
+            services.AddAuthentication(static options =>
+            {
+                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+            })
+            .AddJwtBearer(static options =>
+            {
+                options.MapInboundClaims = true;
+            });
 
             services.AddCors(opts =>
             {
@@ -51,6 +57,14 @@ public static class PresentationConfiguration
 
             services.AddHttpContextAccessor();
             services.AddHealthChecks();
+            services.ApiRestConfig();
+            return services;
+        }
+
+        private IServiceCollection ApiRestConfig()
+        {
+            services.AddOpenApi();
+            services.AddScoped<UserProviderFilter>();
             return services;
         }
     }
