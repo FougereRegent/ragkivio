@@ -32,6 +32,8 @@ internal static partial class UserMapper
     [MapperIgnoreTarget(nameof(UserPersistence.IsDelete))]
     [MapperIgnoreTarget(nameof(UserPersistence.DeletedAt))]
     public static partial void Hydrate(UserDomain source, UserPersistence target);
+    
+    public static partial void Hydrate(UserPersistence source, UserDomain target);
 
     [UserMapping(Default = true)]
     [MapperIgnoreSource(nameof(UserPersistence.AuthId))]

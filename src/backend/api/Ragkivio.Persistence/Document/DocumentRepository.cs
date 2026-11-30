@@ -19,6 +19,11 @@ internal sealed class DocumentRepository : GenericRepository<DocumentPersistence
         DocumentMapper.Hydrate(domainEntity, persistenceEntity);
     }
 
+    private protected override void HydrateDomainEntity(DocumentPersistence persistenceEntity, DocumentDomain domainEntity)
+    {
+        DocumentMapper.Hydrate(persistenceEntity, domainEntity);
+    }
+
     private protected override IQueryable<DocumentDomain> ProjectionToDomain(IQueryable<DocumentPersistence> collection)
     {
         return collection.DocumentToDomain();

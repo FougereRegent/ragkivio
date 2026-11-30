@@ -1,3 +1,4 @@
+using Ragkivio.Domain.Document;
 using Ragkivio.Persistence.Document;
 
 namespace Ragkivio.Persistence.Project;
@@ -7,6 +8,8 @@ using Ragkivio.Domain.Project;
 using Riok.Mapperly.Abstractions;
 using ProjectDomain = Ragkivio.Domain.Project.Project;
 using ProjectPersistence = Ragkivio.Persistence.Project.Project;
+using DocumentDomain = Ragkivio.Domain.Document.Document;
+using DocumentPersistence = Ragkivio.Persistence.Document.Document;
 
 [Mapper]
 [UseStaticMapper(typeof(DocumentMapper))]
@@ -25,7 +28,48 @@ internal static partial class ProjectMapper
 
     [MapProperty(nameof(ProjectDomain.Visibility), nameof(ProjectPersistence.IsShared), Use = nameof(MapToShared))]
     [MapProperty(nameof(ProjectDomain.Color), nameof(ProjectPersistence.Color), Use = nameof(MapColorHex))]
+    [MapProperty(nameof(ProjectDomain.Documents), nameof(ProjectPersistence.Documents), Use = nameof(HydrateDocumentsPersistence))]
     public static partial void Hydrate(ProjectDomain source, ProjectPersistence target);
+
+    public static partial void Hydrate(ProjectPersistence source, ProjectDomain target);
+
+    private static void HydrateDocumentsPersistence(List<DocumentDomain> source, List<DocumentPersistence> target)
+    {
+        target.RemoveAll(pre => source.All(k => k.Id != pre.Id));
+        foreach (var sourceDocument in source)
+        {
+            var existing = target.FirstOrDefault(pre => pre.Id == sourceDocument.Id);
+            if (existing is null)
+            {
+                var doc = new DocumentPersistence();
+                DocumentMapper.Hydrate(sourceDocument, doc);
+                target.Add(doc);
+            }
+            else
+            {
+                DocumentMapper.Hydrate(sourceDocument, existing);
+            }
+        }
+    }
+    
+    private static void HydrateDocumentsDomain(List<DocumentPersistence> source, List<DocumentDomain> target)
+    {
+        target.RemoveAll(pre => source.All(k => k.Id != pre.Id));
+        foreach (var sourceDocument in source)
+        {
+            var existing = target.FirstOrDefault(pre => pre.Id == sourceDocument.Id);
+            if (existing is null)
+            {
+                var doc = new DocumentDomain() {Metadata = new DocumentMetadata() };
+                DocumentMapper.Hydrate(sourceDocument, doc);
+                target.Add(doc);
+            }
+            else
+            {
+                DocumentMapper.Hydrate(sourceDocument, existing);
+            }
+        }
+    }
 
     private static ColorElement MapColor(string color)
     {

@@ -1,3 +1,6 @@
+using System.Diagnostics.CodeAnalysis;
+
+#pragma warning disable RMG012
 namespace Ragkivio.Persistence.Document;
 
 using Ragkivio.Domain.Document;
@@ -8,6 +11,7 @@ using DocumentStatusDomain = Ragkivio.Domain.Document.DocumentStatus;
 using DocumentStatusPersistence = Ragkivio.Persistence.Document.DocumentStatus;
 
 [Mapper]
+[SuppressMessage("Mapper", "RMG012:Source member was not found for target member")]
 internal static partial class DocumentMapper
 {
     [MapperIgnoreSource(nameof(DocumentDomain.Content))]
@@ -43,6 +47,12 @@ internal static partial class DocumentMapper
     [MapPropertyFromSource(nameof(DocumentPersistence.MimeType), Use = nameof(MapMimeType))]
     [MapPropertyFromSource(nameof(DocumentPersistence.Size), Use = nameof(MapSize))]
     public static partial void Hydrate(DocumentDomain source, DocumentPersistence target);
+    
+    [MapProperty(source: nameof(DocumentPersistence.CheckSum), target: [nameof(DocumentDomain.Metadata), nameof(DocumentMetadata.CheckSum)])]
+    [MapProperty(source: nameof(DocumentPersistence.FileExtension), target: [nameof(DocumentDomain.Metadata), nameof(DocumentMetadata.FileExtension)])]
+    [MapProperty(source: nameof(DocumentPersistence.MimeType), target: [nameof(DocumentDomain.Metadata), nameof(DocumentMetadata.MimeType)])]
+    [MapProperty(source: nameof(DocumentPersistence.Size), target: [nameof(DocumentDomain.Metadata), nameof(DocumentMetadata.Size)])]
+    public static partial void Hydrate(DocumentPersistence source, DocumentDomain target);
 
     private static string MapFileName(DocumentDomain document) => document.Metadata.FileName;
     private static string MapFileExtension(DocumentDomain document) => document.Metadata.FileExtension;
@@ -62,3 +72,4 @@ internal static partial class DocumentMapper
     private static DocumentStatusPersistence MapStatusToPersistence(DocumentStatusDomain status) => (DocumentStatusPersistence)(int)status;
     private static DocumentStatusDomain MapStatusToDomain(DocumentStatusPersistence status) => (DocumentStatusDomain)(int)status;
 }
+#pragma warning restore RMG012

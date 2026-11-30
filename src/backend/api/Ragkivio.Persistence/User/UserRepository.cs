@@ -33,6 +33,11 @@ internal sealed class UserRepository : GenericRepository<UserPersistence, UserDo
         UserMapper.Hydrate(domainEntity, persistenceEntity);
     }
 
+    private protected override void HydrateDomainEntity(UserPersistence persistenceEntity, UserDomain domainEntity)
+    {
+        UserMapper.Hydrate(persistenceEntity,  domainEntity);
+    }
+
     private protected override IQueryable<UserDomain> ProjectionToDomain(IQueryable<UserPersistence> collection)
     {
         return collection.ProjectToDomain();

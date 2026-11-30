@@ -28,6 +28,11 @@ internal sealed class ProjectRepository : GenericRepository<ProjectPersistence, 
         ProjectMapper.Hydrate(domainEntity, persistenceEntity);
     }
 
+    private protected override void HydrateDomainEntity(ProjectPersistence persistenceEntity, ProjectDomain domainEntity)
+    {
+        ProjectMapper.Hydrate(persistenceEntity, domainEntity);
+    }
+
     private protected override IQueryable<ProjectDomain> ProjectionToDomain(IQueryable<ProjectPersistence> collection)
     {
         return collection.ProjectToDomain();

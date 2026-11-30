@@ -16,6 +16,7 @@ internal abstract class GenericRepository<T_IN, T_OUT> : Domain.Common.IGenericR
     private protected abstract T_IN ToPersistence(T_OUT entity);
     private protected abstract T_OUT ToDomain(T_IN entity);
     private protected abstract void HydratePersistenceEntity(T_OUT domainEntity, T_IN persistenceEntity);
+    private protected abstract void HydrateDomainEntity(T_IN persistenceEntity, T_OUT domainEntity);
 
     private protected IEnumerable<T_IN> ToPersistence(IEnumerable<T_OUT> entities) =>
         entities.Select(pre => ToPersistence(pre));
@@ -119,6 +120,7 @@ internal abstract class GenericRepository<T_IN, T_OUT> : Domain.Common.IGenericR
         HydratePersistenceEntity(entity, entityPersistence);
         _dbSet.Update(entityPersistence);
         await _context.SaveChangesAsync(token);
+        HydrateDomainEntity(entityPersistence, entity);
     }
 
     public async Task UpdateAsync(IEnumerable<T_OUT> entities, CancellationToken token = default)

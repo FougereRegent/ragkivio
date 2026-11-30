@@ -74,7 +74,7 @@ internal sealed class DocumentService : IDocumentService
         using var sha256 = SHA256.Create();
         byte[] byteResult = sha256.ComputeHash(content);
         content.Seek(0, SeekOrigin.Begin);
-        return Encoding.UTF8.GetString(byteResult);
+        return Convert.ToHexStringLower(byteResult);
     }
 
     private string FileExtension(string fileName)
