@@ -66,6 +66,12 @@ internal sealed class DocumentService : IDocumentService
             return Result.Fail(new NotFoundError("document.get", $"{documentId}"));
         }
 
+#pragma warning disable CS8600
+#pragma warning disable CS8602
+        token.UnsafeRegister((doc, _) => ((Document)doc).Dispose(), document);
+#pragma warning restore CS8600
+#pragma warning restore CS8602
+
         var key = CreateKeyStorage(document.Metadata.FileName);
 
         Stream stream = null!;
