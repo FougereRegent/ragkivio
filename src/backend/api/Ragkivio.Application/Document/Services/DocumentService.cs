@@ -4,23 +4,27 @@ using FluentResults;
 using Ragkivio.Application.Document.Dto;
 using Ragkivio.Domain.Document;
 using System.Security.Cryptography;
-using System.Text;
 using MimeDetective;
 using Ragkivio.Application.User.Services;
+using Ragkivio.Application.Common.Errors;
 
 internal sealed class DocumentService : IDocumentService
 {
 
     private readonly IContentInspector _inspector;
     private readonly IUserProvider _userProvider;
+    private readonly IDocumentRepository _documentRepository;
+    private readonly IFileStorageService _fileStorageService;
 
-    public DocumentService(IUserProvider userProvider)
+    public DocumentService(IUserProvider userProvider, IDocumentRepository documentRepository, IFileStorageService fileStorageService)
     {
         _inspector = new ContentInspectorBuilder()
         {
             Definitions = MimeDetective.Definitions.DefaultDefinitions.All()
         }.Build();
         _userProvider = userProvider;
+        _documentRepository = documentRepository;
+        _fileStorageService = fileStorageService;
     }
 
     public Result<Document> CreateDocument(CreateDocumentRequest requestDocument)
@@ -49,7 +53,40 @@ internal sealed class DocumentService : IDocumentService
         return document;
     }
 
-    public string CreateKeyStorage(string fileName) {
+    public async Task<Result<Document>> GetDocumentByIdAsync(Guid documentId, CancellationToken token)
+    {
+        if (documentId == Guid.Empty)
+        {
+            return Result.Fail(new NotFoundError("document.get", $"{documentId}"));
+        }
+
+        var document = await _documentRepository.GetByIdAsync(documentId, token);
+        if (document is null)
+        {
+            return Result.Fail(new NotFoundError("document.get", $"{documentId}"));
+        }
+
+        var key = CreateKeyStorage(document.Metadata.FileName);
+
+        Stream stream = null!;
+        try
+        {
+            stream = await _fileStorageService.GetFileAsync(new FileReferenceKey
+            {
+                Key = key
+            }, token);
+        }
+        catch
+        {
+            throw;
+        }
+
+        document.Content = stream;
+        return Result.Ok(document);
+    }
+
+    public string CreateKeyStorage(string fileName)
+    {
         return $"{_userProvider.UserId}/{fileName}";
     }
 
