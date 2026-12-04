@@ -45,7 +45,6 @@ public static class PersistenceConfiguration
             }, lifetime: ServiceLifetime.Scoped);
 
             services
-                .AddScoped<MyDbContextFactory>()
                 .AddScoped<IUnitOfWork, UnitOfWork>()
                 .AddUserPersistence()
                 .AddProjectPersistence()

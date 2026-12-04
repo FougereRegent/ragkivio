@@ -9,9 +9,9 @@ using Microsoft.EntityFrameworkCore;
 
 internal sealed class DocumentRepository : GenericRepository<DocumentPersistence, DocumentDomain>, IDocumentRepository
 {
-    private readonly MyDbContextFactory _contextFactory;
+    private readonly IDbContextFactory<RagkivioContext> _contextFactory;
 
-    public DocumentRepository(RagkivioContext context, MyDbContextFactory contextFactory, IDomainEventCollector domainEventCollector)
+    public DocumentRepository(RagkivioContext context, IDbContextFactory<RagkivioContext> contextFactory, IDomainEventCollector domainEventCollector)
         : base(context, domainEventCollector)
     {
         _contextFactory = contextFactory;

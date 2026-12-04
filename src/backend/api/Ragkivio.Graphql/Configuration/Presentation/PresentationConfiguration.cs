@@ -3,9 +3,6 @@ using Microsoft.Extensions.Options;
 using Ragkivio.Graphql.Endpoints.Documents;
 using Ragkivio.Graphql.Options;
 using Ragkivio.Graphql.Types;
-using Scalar.AspNetCore;
-using Scalar;
-using Ragkivio.Graphql.Dataloaders.Document;
 
 namespace Ragkivio.Graphql.Configuration.Presentation;
 
