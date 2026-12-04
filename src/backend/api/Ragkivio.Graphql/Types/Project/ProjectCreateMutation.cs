@@ -23,7 +23,7 @@ public static class ProjectCreationMutation
 
     public static async Task<Project> HandleAsync(IResolverContext ctx)
     {
-        var createProjectUseCase = ctx.Services.GetRequiredService<CreateProjectUseCase>();
+        var createProjectUseCase = ctx.RequestServices.GetRequiredService<CreateProjectUseCase>();
         var input = ctx.ArgumentValue<CreateProjectRequest>("input");
         var result = await createProjectUseCase.HandleAsync(input, ctx.RequestAborted);
 

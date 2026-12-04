@@ -26,7 +26,7 @@ public static class ProjectDeleteMutation
 
     public static async Task<Project> HandleAsync(IResolverContext ctx)
     {
-        var deleteProjectUseCase = ctx.Services.GetRequiredService<DeleteProjectUseCase>();
+        var deleteProjectUseCase = ctx.RequestServices.GetRequiredService<DeleteProjectUseCase>();
         var id = ctx.ArgumentValue<Guid>(argumentProjectId);
         var result = await deleteProjectUseCase.HandleAsync(new DeleteProjectRequest(id), ctx.RequestAborted);
 

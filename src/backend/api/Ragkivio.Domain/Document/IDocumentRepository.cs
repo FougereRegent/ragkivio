@@ -5,4 +5,6 @@ namespace Ragkivio.Domain.Document;
 public interface IDocumentRepository : IGenericRepository<Document>
 {
     Task<Document?> GetByTitleAsync(string title, CancellationToken token);
+
+    Task<Dictionary<Guid, Document[]>> GetDocumentsByProjectIds(IReadOnlyList<Guid> ids, CancellationToken token); 
 }

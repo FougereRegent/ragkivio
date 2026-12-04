@@ -24,7 +24,7 @@ public static class DocumentCreateMutation
 
     private static async Task<Document> HandleAsync(IResolverContext ctx)
     {
-        var createDocumentUseCase = ctx.Services.GetRequiredService<CreateDocumentUseCase>();
+        var createDocumentUseCase = ctx.RequestServices.GetRequiredService<CreateDocumentUseCase>();
         var input = ctx.ArgumentValue<CreateDocumentInput>("input");
         var file = input.File;
         using var currentFileStream = new MemoryStream();

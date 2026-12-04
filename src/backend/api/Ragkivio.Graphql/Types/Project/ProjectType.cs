@@ -1,8 +1,12 @@
+using Ragkivio.Application.User.Services;
+using Ragkivio.Graphql.Middleware;
+
 namespace Ragkivio.Graphql.Types.Project;
 
 using Ragkivio.Application.Project.Dto;
 using Ragkivio.Domain.Project;
-
+using Ragkivio.Graphql.Dataloaders.Document;
+using Ragkivio.Graphql.Types.Document;
 public sealed class ProjectType : ObjectType<Project>
 {
     protected override void Configure(IObjectTypeDescriptor<Project> descriptor)
@@ -23,8 +27,15 @@ public sealed class ProjectType : ObjectType<Project>
             {
                 var parent = ctx.Parent<Project>();
                 return parent.Color?.ColorHex ?? string.Empty;
-            })
-        .Type<StringType>();
+            }).Type<StringType>();
+
+        descriptor.Field("documents")
+            .Resolve(async ctx =>
+            {
+                var project = ctx.Parent<Project>();
+                var dataloader = ctx.DataLoader<IDocumentByProjectIdsDataLoader>();
+                return await dataloader.LoadAsync(project.Id, ctx.RequestAborted);
+            }).Type<ListType<DocumentType>>();
     }
 }
 

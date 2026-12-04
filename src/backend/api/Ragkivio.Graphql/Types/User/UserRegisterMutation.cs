@@ -22,7 +22,7 @@ public static class UserRegisterMutation
         }
     }
     private static async Task<User> HandleAsync(IResolverContext ctx) {
-        var userRegisterUseCase = ctx.Services.GetRequiredService<RegisterUserUseCase>();
+        var userRegisterUseCase = ctx.RequestServices.GetRequiredService<RegisterUserUseCase>();
         var input = ctx.ArgumentValue<RegisterUserDto>(argumentInput);
         var result = await userRegisterUseCase.HandleAsync(input, ctx.RequestAborted);
         return result.UnwrapOrThrow();

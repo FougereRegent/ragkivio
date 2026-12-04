@@ -5,6 +5,7 @@ using Ragkivio.Graphql.Options;
 using Ragkivio.Graphql.Types;
 using Scalar.AspNetCore;
 using Scalar;
+using Ragkivio.Graphql.Dataloaders.Document;
 
 namespace Ragkivio.Graphql.Configuration.Presentation;
 
@@ -52,8 +53,13 @@ public static class PresentationConfiguration
                 .AddAuthorization()
                 .AddQueryType<QueryType>()
                 .AddMutationType<MutationType>()
+                .AddTypes()
                 .AddFiltering()
-                .AddSorting();
+                .AddSorting()
+                .ModifyRequestOptions(opts =>
+                {
+                    opts.IncludeExceptionDetails = true;
+                });
 
             services.AddHttpContextAccessor();
             services.AddHealthChecks();

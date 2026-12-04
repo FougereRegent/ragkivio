@@ -9,9 +9,12 @@ using Microsoft.EntityFrameworkCore;
 
 internal sealed class DocumentRepository : GenericRepository<DocumentPersistence, DocumentDomain>, IDocumentRepository
 {
-    public DocumentRepository(RagkivioContext context, IDomainEventCollector domainEventCollector)
+    private readonly MyDbContextFactory _contextFactory;
+
+    public DocumentRepository(RagkivioContext context, MyDbContextFactory contextFactory, IDomainEventCollector domainEventCollector)
         : base(context, domainEventCollector)
     {
+        _contextFactory = contextFactory;
     }
 
     private protected override void HydratePersistenceEntity(DocumentDomain domainEntity, DocumentPersistence persistenceEntity)
@@ -41,4 +44,15 @@ internal sealed class DocumentRepository : GenericRepository<DocumentPersistence
 
     public async Task<DocumentDomain?> GetByTitleAsync(string title, CancellationToken token) =>
         await this.GetAll().FirstOrDefaultAsync(pre => pre.Title == title, token);
+
+    public async Task<Dictionary<Guid, DocumentDomain[]>> GetDocumentsByProjectIds(IReadOnlyList<Guid> ids, CancellationToken token)
+    {
+        await using var context = await _contextFactory.CreateDbContextAsync(token);
+        return await context.Projects.Include(pre => pre.Documents)
+            .Where(pre => ids.Contains(pre.Id))
+            .ToDictionaryAsync(
+                    keys => keys.Id,
+                    items => items.Documents.AsQueryable().DocumentToDomain().ToArray() ?? Array.Empty<DocumentDomain>(),
+                    token);
+    }
 }

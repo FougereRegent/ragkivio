@@ -1,10 +1,8 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.ChangeTracking.Internal;
 using Ragkivio.Application.User.Services;
 using Ragkivio.Persistence.Common.Entities;
 using Ragkivio.Persistence.Common.Interceptors;
 using System.Linq.Expressions;
-using System.Runtime.CompilerServices;
 
 namespace Ragkivio.Persistence;
 
@@ -13,7 +11,7 @@ public class RagkivioContext : DbContext
     internal const string TENANCY_QUERY_FILTER = "query-flter.tenancy";
     internal const string DELETE_QUERY_FILTER = "delete-flter.tenancy";
 
-    private readonly IUserProvider userProvider;
+    private IUserProvider userProvider;
 
     internal DbSet<Persistence.User.User> Users { get; set; }
 
@@ -22,6 +20,10 @@ public class RagkivioContext : DbContext
     internal DbSet<Persistence.Project.Project> Projects { get; set; }
 
     internal Guid TenantId => userProvider?.UserId ?? Guid.Empty;
+
+    internal void SetUserProvider(IUserProvider userProvider) {
+        this.userProvider = userProvider;
+    }
 
     public RagkivioContext(DbContextOptions<RagkivioContext> options, IUserProvider userProvider) : base(options)
     {

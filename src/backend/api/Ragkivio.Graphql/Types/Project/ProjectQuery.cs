@@ -16,7 +16,7 @@ public static class ProjectQuery
                 .UseSorting()
                 .Resolve(ctx =>
                 {
-                    var projectService = ctx.Services.GetRequiredService<IProjectService>();
+                    var projectService = ctx.RequestServices.GetRequiredService<IProjectService>();
                     return projectService.GetAll();
                 })
                 .Type<ListType<ProjectType>>();

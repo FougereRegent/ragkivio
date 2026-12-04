@@ -30,7 +30,23 @@ public static class PersistenceConfiguration
                     .UseLowerCaseNamingConvention();
             });
 
-            services.AddScoped<IUnitOfWork, UnitOfWork>()
+            services.AddDbContextFactory<RagkivioContext>(static (services, options) =>
+            {
+                var optionDatabase = services.GetRequiredService<IOptions<DatabaseOption>>();
+                options.UseNpgsql(optionDatabase.Value.ConnectionString, opts =>
+                {
+                    opts.EnableRetryOnFailure(
+                            maxRetryCount: 5,
+                            maxRetryDelay: TimeSpan.FromSeconds(30),
+                            errorCodesToAdd: null
+                            );
+                })
+                    .UseLowerCaseNamingConvention();
+            }, lifetime: ServiceLifetime.Scoped);
+
+            services
+                .AddScoped<MyDbContextFactory>()
+                .AddScoped<IUnitOfWork, UnitOfWork>()
                 .AddUserPersistence()
                 .AddProjectPersistence()
                 .AddDocumentPersistence();

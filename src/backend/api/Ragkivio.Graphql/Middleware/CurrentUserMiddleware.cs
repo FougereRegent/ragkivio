@@ -18,7 +18,7 @@ internal sealed class CurrentUserMiddleware
 
     public async Task InvokeAsync(IMiddlewareContext context)
     {
-        var httpContext = context.Services.GetRequiredService<IHttpContextAccessor>().HttpContext;
+        var httpContext = context.RequestServices.GetRequiredService<IHttpContextAccessor>().HttpContext;
 
         if (httpContext?.User.Identity?.IsAuthenticated != true)
         {
@@ -35,8 +35,8 @@ internal sealed class CurrentUserMiddleware
             return;
         }
 
-        var userProvider = context.Services.GetRequiredService<IUserProvider>();
-        var createUserUseCase = context.Services.GetRequiredService<CreateUserUseCase>();
+        var userProvider = context.RequestServices.GetRequiredService<IUserProvider>();
+        var createUserUseCase = context.RequestServices.GetRequiredService<CreateUserUseCase>();
 
         await AddOrGetUser(authId, userProvider, createUserUseCase, context.RequestAborted);
 

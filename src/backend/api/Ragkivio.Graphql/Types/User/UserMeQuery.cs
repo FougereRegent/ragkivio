@@ -21,7 +21,7 @@ public static class UserMeQueryCls
     }
 
     private static UserDomain HandleAsync(IResolverContext ctx) {
-        var userMeUseCase = ctx.Services.GetRequiredService<MeUserUseCase>();
+        var userMeUseCase = ctx.RequestServices.GetRequiredService<MeUserUseCase>();
         var resultUser = userMeUseCase.Handle();
         return resultUser.UnwrapOrThrow();
     }
