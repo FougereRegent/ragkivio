@@ -7,6 +7,7 @@ using Ragkivio.Application.Project.Dto;
 using Ragkivio.Domain.Project;
 using Ragkivio.Graphql.Dataloaders.Document;
 using Ragkivio.Graphql.Types.Document;
+
 public sealed class ProjectType : ObjectType<Project>
 {
     protected override void Configure(IObjectTypeDescriptor<Project> descriptor)
@@ -68,5 +69,16 @@ public sealed class UpdateProjectRequestType : InputObjectType<UpdateProjectRequ
             .Type<StringType>();
         descriptor.Field(f => f.Visibility)
             .Type<EnumType<Visibility>>();
+    }
+}
+
+public sealed class RemoveDocumentRequestType : InputObjectType<RemoveDocumentRequest>
+{
+    protected override void Configure(IInputObjectTypeDescriptor<RemoveDocumentRequest> descriptor)
+    {
+        descriptor.Field(f => f.ProjectId)
+            .Type<NonNullType<UuidType>>();
+        descriptor.Field(f => f.DocumentIds)
+            .Type<ListType<UuidType>>();
     }
 }

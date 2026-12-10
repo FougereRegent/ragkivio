@@ -16,6 +16,7 @@ public class MutationType : ObjectType<Mutation>
             .CreateProject()
             .DeleteProject()
             .UpdateProject()
+            .ProjectsRemoveDocuments()
             .CreateDocument();
     }
 }
