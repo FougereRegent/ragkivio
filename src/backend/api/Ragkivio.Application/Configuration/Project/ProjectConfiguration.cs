@@ -13,7 +13,8 @@ public static class ProjectConfiguration
             serviceColelction.AddScoped<IProjectService, ProjectService>()
                 .AddTransient<CreateProjectUseCase>()
                 .AddTransient<DeleteProjectUseCase>()
-                .AddTransient<UpdateProjectUseCase>();
+                .AddTransient<UpdateProjectUseCase>()
+                .AddTransient<RemoveDocumentUseCase>();
 
             return serviceColelction;
         }

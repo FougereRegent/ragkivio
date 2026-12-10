@@ -91,5 +91,4 @@ internal static partial class ProjectMapper
     private static bool MapToShared(Visibility visibility) {
         return visibility == Visibility.SHARED ? true : false;
     }
-
 }

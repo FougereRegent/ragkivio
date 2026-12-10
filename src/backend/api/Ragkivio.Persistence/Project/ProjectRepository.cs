@@ -73,4 +73,11 @@ internal sealed class ProjectRepository : GenericRepository<ProjectPersistence, 
         await _context.SaveChangesAsync(token);
         HydrateDomainEntity(entityPersistence, entity);
     }
+
+    public async Task<List<ProjectDomain>> GetByIdsAsync(Guid[] ids, CancellationToken token)
+    {
+        return await GetAll()
+            .Where(pre => ids.Contains(pre.Id))
+            .ToListAsync(token);
+    }
 }

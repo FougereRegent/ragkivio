@@ -56,7 +56,7 @@ public sealed class Project : Common.Entity
 
     public Visibility Visibility { get; set; } = Visibility.PRIVATE;
 
-    public IReadOnlyList<Document> Documents { get; set; } = new List<Document>();
+    public List<Document> Documents { get; set; } = new List<Document>();
 
     public void Update(string name,
             string description,
