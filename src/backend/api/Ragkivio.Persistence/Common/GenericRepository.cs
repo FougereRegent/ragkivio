@@ -24,7 +24,7 @@ internal abstract class GenericRepository<T_IN, T_OUT> : Domain.Common.IGenericR
     private protected IEnumerable<T_OUT> ToDomain(IEnumerable<T_IN> entities) =>
         entities.Select(pre => ToDomain(pre));
 
-    private void TrackEntity(params T_OUT[] entities) => _domainEventCollector.Track(entities);
+    protected void TrackEntity(params T_OUT[] entities) => _domainEventCollector.Track(entities);
 
     public GenericRepository(RagkivioContext context, IDomainEventCollector domainEventCollector)
     {
@@ -110,7 +110,7 @@ internal abstract class GenericRepository<T_IN, T_OUT> : Domain.Common.IGenericR
         return ToDomain(persistenceEntities);
     }
 
-    public async Task UpdateAsync(T_OUT entity, CancellationToken token = default)
+    public virtual async Task UpdateAsync(T_OUT entity, CancellationToken token = default)
     {
         TrackEntity(entity);
 

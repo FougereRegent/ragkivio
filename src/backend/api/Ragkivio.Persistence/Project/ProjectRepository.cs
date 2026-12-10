@@ -52,4 +52,25 @@ internal sealed class ProjectRepository : GenericRepository<ProjectPersistence, 
         await this.GetAll().Include(pre => pre.Documents)
             .FirstOrDefaultAsync(pre => pre.Name == name, token);
 
+    public override async Task UpdateAsync(ProjectDomain entity, CancellationToken token = default(CancellationToken)) {
+        TrackEntity(entity);
+
+        var entityPersistence = await _dbSet.FindAsync(entity.Id, token);
+        ArgumentNullException.ThrowIfNull(entityPersistence);
+
+        foreach(var doc in entity.Documents)
+        {
+            if(doc.Id == Guid.Empty) continue;
+            var docPersistence = await _context.Documents.FindAsync(doc.Id, token);
+
+            if(docPersistence is null) continue;
+
+            entityPersistence.Documents.Add(docPersistence);
+        }
+
+        HydratePersistenceEntity(entity, entityPersistence);
+        _dbSet.Update(entityPersistence);
+        await _context.SaveChangesAsync(token);
+        HydrateDomainEntity(entityPersistence, entity);
+    }
 }

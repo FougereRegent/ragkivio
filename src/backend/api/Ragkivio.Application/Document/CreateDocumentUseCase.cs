@@ -20,19 +20,31 @@ public sealed class CreateDocumentUseCase(IDocumentRepository documentRepository
 
     public async Task<Result<Document>> HandleAsync(CreateDocumentRequest input, CancellationToken token = default)
     {
-        var document = await documentRepository.GetByTitleAsync(input.Title ?? string.Empty, token);
-        if (document is not null)
+        var resDocument = await documentService.GetDocumentByChekcSumAsync(input.Content, token);
+        if (resDocument.IsSuccess)
         {
-            return Result.Fail(new AlreadyExistError(ressource, document.Id.ToString()));
+            return await SaveInProject(input.ProjectId, resDocument.Value, token);
+        }
+        else if (resDocument.IsFailed && resDocument.Errors.Count == 1 && resDocument.Errors[0] is NotFoundError)
+        {
+            return await CreateDocumentAsync(input, token);
+        }
+        else
+        {
+            return Result.Fail(resDocument.Errors);
         }
 
+    }
+
+    private async Task<Result<Document>> CreateDocumentAsync(CreateDocumentRequest input, CancellationToken token)
+    {
         var resultDocument = documentService.CreateDocument(input);
         if (resultDocument.IsFailed)
         {
             return Result.Fail(resultDocument.Errors);
         }
 
-        document = resultDocument.Value;
+        var document = resultDocument.Value;
         await StoreDocument(document, token);
 
         if (input.ProjectId == Guid.Empty)
@@ -48,7 +60,6 @@ public sealed class CreateDocumentUseCase(IDocumentRepository documentRepository
 
         return document!;
     }
-
 
     private async Task StoreDocument(Document document, CancellationToken token)
     {
@@ -77,8 +88,8 @@ public sealed class CreateDocumentUseCase(IDocumentRepository documentRepository
             {
                 await projectRepository.UpdateAsync(project, token);
             });
-    }
-    catch
+        }
+        catch
         {
             throw;
         }
