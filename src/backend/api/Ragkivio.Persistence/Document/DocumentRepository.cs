@@ -55,4 +55,10 @@ internal sealed class DocumentRepository : GenericRepository<DocumentPersistence
                     items => items.Documents.AsQueryable().DocumentToDomain().ToArray() ?? Array.Empty<DocumentDomain>(),
                     token);
     }
+
+    public async Task<DocumentDomain?> GetByCheckSumAsync(string checkSum, CancellationToken token)
+    {
+        return await this.GetAll()
+            .FirstOrDefaultAsync(pre => pre.Metadata.CheckSum == checkSum, token);
+    }
 }

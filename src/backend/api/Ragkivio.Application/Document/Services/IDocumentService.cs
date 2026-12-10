@@ -8,5 +8,7 @@ public interface IDocumentService
 {
     public Result<Document> CreateDocument(CreateDocumentRequest requestDocument);
     public Task<Result<Document>> GetDocumentByIdAsync(Guid documentId, CancellationToken token);
+    public Task<Result<Document>> GetDocumentByChekcSumAsync(Stream document, CancellationToken);
+
     public string CreateKeyStorage(string filename);
 }

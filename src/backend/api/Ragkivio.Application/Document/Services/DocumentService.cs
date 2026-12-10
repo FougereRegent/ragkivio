@@ -10,11 +10,12 @@ using Ragkivio.Application.Common.Errors;
 
 internal sealed class DocumentService : IDocumentService
 {
-
     private readonly IContentInspector _inspector;
     private readonly IUserProvider _userProvider;
     private readonly IDocumentRepository _documentRepository;
     private readonly IFileStorageService _fileStorageService;
+
+    private const string documentChecksumRessource = "document.get.checksum";
 
     public DocumentService(IUserProvider userProvider, IDocumentRepository documentRepository, IFileStorageService fileStorageService)
     {
@@ -96,6 +97,18 @@ internal sealed class DocumentService : IDocumentService
         return $"{_userProvider.UserId}/{fileName}";
     }
 
+    public async Task<Result<Document>> GetDocumentByChekcSumAsync(Stream document, CancellationToken token)
+    {
+        var checkSum = GetChecksum(document);
+        var doc = await _documentRepository.GetByCheckSumAsync(checkSum, token);
+        if (doc == null)
+        {
+            return Result.Fail(new NotFoundError(documentChecksumRessource, checkSum));
+        }
+
+        return doc;
+    }
+
     private long GetTotalLentgth(Stream content)
     {
         return content.Length;
@@ -129,4 +142,5 @@ internal sealed class DocumentService : IDocumentService
         }
         return fileName.Substring(lastIndex + 1);
     }
+
 }
