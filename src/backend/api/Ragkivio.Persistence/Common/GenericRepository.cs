@@ -51,7 +51,7 @@ internal abstract class GenericRepository<T_IN, T_OUT> : Domain.Common.IGenericR
         await _context.SaveChangesAsync(token);
     }
 
-    public async Task DeleteAsync(IEnumerable<T_OUT> entities, bool softDelete = true, CancellationToken token = default)
+    public async Task DeleteAsync(IReadOnlyList<T_OUT> entities, bool softDelete = true, CancellationToken token = default)
     {
         var domainEntities = entities.ToArray();
         TrackEntity(domainEntities);
@@ -79,8 +79,10 @@ internal abstract class GenericRepository<T_IN, T_OUT> : Domain.Common.IGenericR
         await _context.SaveChangesAsync(token);
     }
 
+    protected virtual IQueryable<T_IN> InternalGetAll() => _dbSet.AsQueryable();
+
     public IQueryable<T_OUT> GetAll() =>
-        ProjectionToDomain(_dbSet.AsQueryable());
+        ProjectionToDomain(InternalGetAll());
 
     public async virtual Task<T_OUT?> GetByIdAsync(Guid id, CancellationToken token = default)
     {
@@ -110,29 +112,22 @@ internal abstract class GenericRepository<T_IN, T_OUT> : Domain.Common.IGenericR
         return ToDomain(persistenceEntities);
     }
 
-    public virtual async Task UpdateAsync(T_OUT entity, CancellationToken token = default)
+    protected virtual async Task<T_IN> UpdateLogicAsync(T_OUT entity, CancellationToken token = default)
     {
         TrackEntity(entity);
-
-        var entityPersistence = await _dbSet.FindAsync(entity.Id);
+        var entityPersistence = await _dbSet.FindAsync(entity.Id, token);
         ArgumentNullException.ThrowIfNull(entityPersistence);
 
         HydratePersistenceEntity(entity, entityPersistence);
         _dbSet.Update(entityPersistence);
-        await _context.SaveChangesAsync(token);
-        HydrateDomainEntity(entityPersistence, entity);
+
+        return entityPersistence;
     }
 
-    public async Task UpdateAsync(IEnumerable<T_OUT> entities, CancellationToken token = default)
+    public async Task UpdateAsync(T_OUT entity, CancellationToken token = default)
     {
-        foreach (var entity in entities)
-        {
-            TrackEntity(entity);
-            var entityPersistence = await _dbSet.FindAsync(entity.Id, token);
-            ArgumentNullException.ThrowIfNull(entityPersistence);
-            HydratePersistenceEntity(entity, entityPersistence);
-            _dbSet.Update(entityPersistence);
-        }
+        var entityPersistence = await UpdateLogicAsync(entity, token);
         await _context.SaveChangesAsync(token);
+        HydrateDomainEntity(entityPersistence, entity);
     }
 }

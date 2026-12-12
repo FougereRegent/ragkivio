@@ -15,7 +15,13 @@ internal sealed class ProjectRepository : GenericRepository<ProjectPersistence, 
 
     }
 
-    public async override Task<ProjectDomain?> GetByIdAsync(Guid id, CancellationToken token = default(CancellationToken))
+    protected override IQueryable<ProjectPersistence> InternalGetAll()
+    {
+        return base.InternalGetAll()
+            .Include(pre => pre.Documents);
+    }
+
+    public override async Task<ProjectDomain?> GetByIdAsync(Guid id, CancellationToken token = default(CancellationToken))
     {
         var result = await _dbSet.Include(pre => pre.Documents)
             .FirstOrDefaultAsync(pre => pre.Id == id, token);
@@ -52,32 +58,39 @@ internal sealed class ProjectRepository : GenericRepository<ProjectPersistence, 
         await this.GetAll().Include(pre => pre.Documents)
             .FirstOrDefaultAsync(pre => pre.Name == name, token);
 
-    public override async Task UpdateAsync(ProjectDomain entity, CancellationToken token = default(CancellationToken)) {
+    protected override async Task<ProjectPersistence> UpdateLogicAsync(ProjectDomain entity, CancellationToken token = default(CancellationToken)) {
         TrackEntity(entity);
 
-        var entityPersistence = await _dbSet.FindAsync(entity.Id, token);
+        var entityPersistence = await _dbSet.FindAsync([entity.Id], token);
         ArgumentNullException.ThrowIfNull(entityPersistence);
-
-        foreach(var doc in entity.Documents)
-        {
-            if(doc.Id == Guid.Empty) continue;
-            var docPersistence = await _context.Documents.FindAsync(doc.Id, token);
-
-            if(docPersistence is null) continue;
-
-            entityPersistence.Documents.Add(docPersistence);
-        }
-
-        HydratePersistenceEntity(entity, entityPersistence);
-        _dbSet.Update(entityPersistence);
-        await _context.SaveChangesAsync(token);
-        HydrateDomainEntity(entityPersistence, entity);
+        HydratePersistenceEntity(entity,  entityPersistence);
+        return entityPersistence;
     }
 
     public async Task<List<ProjectDomain>> GetByIdsAsync(Guid[] ids, CancellationToken token)
     {
-        return await GetAll()
+        var projects = await _dbSet.AsQueryable()
+            .Include(pre => pre.Documents)
             .Where(pre => ids.Contains(pre.Id))
             .ToListAsync(token);
+        
+        return [.. projects.Select(ToDomain)];
+    }
+
+    public async Task UpdateAsync(IReadOnlyList<ProjectDomain> projects, CancellationToken token)
+    {
+        var persistenceEntities = new Dictionary<Guid, ProjectPersistence>();
+        foreach (var project in projects)
+        {
+            var persistenceProject = await UpdateLogicAsync(project, token);
+            persistenceEntities.Add(project.Id, persistenceProject);
+        }
+        await _context.SaveChangesAsync(token);
+
+        foreach (var project in projects)
+        {
+            var persistenceEntity = persistenceEntities[project.Id];
+            HydrateDomainEntity(persistenceEntity, project);
+        }
     }
 }
