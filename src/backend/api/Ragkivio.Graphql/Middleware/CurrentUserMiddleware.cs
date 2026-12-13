@@ -22,7 +22,6 @@ internal sealed class CurrentUserMiddleware
 
         if (httpContext?.User.Identity?.IsAuthenticated != true)
         {
-            await _next(context);
             return;
         }
 

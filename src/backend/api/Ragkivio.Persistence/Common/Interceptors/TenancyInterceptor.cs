@@ -33,6 +33,8 @@ public sealed class TenancyInterceptor : ISaveChangesInterceptor {
                 continue;
 
             var myDbContext = (RagkivioContext)context;
+            if (myDbContext.TenantId == Guid.Empty)
+                throw new ArgumentException("tenant id was empty", nameof(RagkivioContext.TenantId));
             entry.Entity.TenantId = myDbContext.TenantId;
         }
     }

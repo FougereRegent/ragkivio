@@ -54,16 +54,28 @@ internal sealed class ProjectRepository : GenericRepository<ProjectPersistence, 
         return ProjectMapper.ToPersistence(entity);
     }
 
-    public async Task<ProjectDomain?> GetByNameAsync(string name, CancellationToken token) =>
-        await this.GetAll().Include(pre => pre.Documents)
+    public async Task<ProjectDomain?> GetByNameAsync(string name, CancellationToken token)
+    {
+        var result = await this._dbSet.Include(pre => pre.Documents)
             .FirstOrDefaultAsync(pre => pre.Name == name, token);
 
-    protected override async Task<ProjectPersistence> UpdateLogicAsync(ProjectDomain entity, CancellationToken token = default(CancellationToken)) {
+        return result is null ? null : ToDomain(result);
+    }
+
+    protected override async Task<ProjectPersistence> UpdateLogicAsync(ProjectDomain entity, CancellationToken token = default(CancellationToken))
+    {
         TrackEntity(entity);
 
         var entityPersistence = await _dbSet.FindAsync([entity.Id], token);
         ArgumentNullException.ThrowIfNull(entityPersistence);
-        HydratePersistenceEntity(entity,  entityPersistence);
+        
+        foreach (var doc in  entity.Documents)
+        {
+            var document = await _context.Documents.FindAsync([doc.Id], token);
+            if(document is not null) entityPersistence.Documents.Add(document);
+        }
+        
+        HydratePersistenceEntity(entity, entityPersistence);
         return entityPersistence;
     }
 
@@ -73,7 +85,7 @@ internal sealed class ProjectRepository : GenericRepository<ProjectPersistence, 
             .Include(pre => pre.Documents)
             .Where(pre => ids.Contains(pre.Id))
             .ToListAsync(token);
-        
+
         return [.. projects.Select(ToDomain)];
     }
 
