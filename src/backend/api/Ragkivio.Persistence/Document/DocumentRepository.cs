@@ -1,6 +1,7 @@
 namespace Ragkivio.Persistence.Document;
 
 using DocumentPersistence = Ragkivio.Persistence.Document.Document;
+using DocumentStatusDomain = Ragkivio.Domain.Document.DocumentStatus;
 using DocumentDomain = Ragkivio.Domain.Document.Document;
 using Ragkivio.Application.Configuration;
 using Ragkivio.Domain.Document;
@@ -45,15 +46,28 @@ internal sealed class DocumentRepository : GenericRepository<DocumentPersistence
     public async Task<DocumentDomain?> GetByTitleAsync(string title, CancellationToken token) =>
         await this.GetAll().FirstOrDefaultAsync(pre => pre.Title == title, token);
 
-    public async Task<Dictionary<Guid, DocumentDomain[]>> GetDocumentsByProjectIds(IReadOnlyList<Guid> ids, CancellationToken token)
+    public IQueryable<ProjectIdDocuments> GetDocumentsByProjectIds(IReadOnlyList<Guid> ids, CancellationToken token)
     {
-        await using var context = await _contextFactory.CreateDbContextAsync(token);
-        return await context.Projects.Include(pre => pre.Documents)
-            .Where(pre => ids.Contains(pre.Id))
-            .ToDictionaryAsync(
-                    keys => keys.Id,
-                    items => items.Documents.AsQueryable().DocumentToDomain().ToArray() ?? Array.Empty<DocumentDomain>(),
-                    token);
+        return _context.Projects.Where(pre => ids.Contains(pre.Id))
+            .SelectMany(pre => pre.Documents.Select(doc => new ProjectIdDocuments
+            {
+                ProjectId = pre.Id,
+                Document = new DocumentDomain
+                {
+                    Id = doc.Id,
+                    Title = doc.Title,
+                    Metadata = new DocumentMetadata
+                    {
+                        CheckSum = doc.CheckSum,
+                        FileExtension = doc.FileExtension,
+                        FileName = doc.FileName,
+                        MimeType = doc.MimeType,
+                    },
+                    Status = (DocumentStatusDomain)doc.Status,
+                    CreatedAt = doc.CreatedAt,
+                    UpdatedAt = doc.UpdatedAt,
+                }
+            }));
     }
 
     public async Task<DocumentDomain?> GetByCheckSumAsync(string checkSum, CancellationToken token)

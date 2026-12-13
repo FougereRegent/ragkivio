@@ -53,6 +53,7 @@ public static class PresentationConfiguration
                 .AddTypes()
                 .AddFiltering()
                 .AddSorting()
+                .AddPagingArguments()
                 .ModifyRequestOptions(opts =>
                 {
                     opts.IncludeExceptionDetails = true;

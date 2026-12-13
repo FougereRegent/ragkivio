@@ -1,12 +1,17 @@
+using HotChocolate.Resolvers;
+using Microsoft.EntityFrameworkCore.Metadata.Conventions;
 using Ragkivio.Application.User.Services;
 using Ragkivio.Graphql.Middleware;
 
 namespace Ragkivio.Graphql.Types.Project;
 
+using GreenDonut.Data;
+using HotChocolate.Types.Pagination;
 using Ragkivio.Application.Project.Dto;
 using Ragkivio.Domain.Project;
 using Ragkivio.Graphql.Dataloaders.Document;
 using Ragkivio.Graphql.Types.Document;
+using Doc = Ragkivio.Domain.Document.Document;
 
 public sealed class ProjectType : ObjectType<Project>
 {
@@ -31,12 +36,26 @@ public sealed class ProjectType : ObjectType<Project>
             }).Type<StringType>();
 
         descriptor.Field("documents")
-            .Resolve(async ctx =>
-            {
-                var project = ctx.Parent<Project>();
-                var dataloader = ctx.DataLoader<IDocumentByProjectIdsDataLoader>();
-                return await dataloader.LoadAsync(project.Id, ctx.RequestAborted);
-            }).Type<ListType<DocumentType>>();
+            .ParentRequires<Project>(p => p.Id)
+            .UsePaging<DocumentType>()
+            .ResolveWith<ProjectResolver>(r => ProjectResolver.GetDocumentsAsync(default, default, default, default));
+    }
+    
+}
+
+public class ProjectResolver
+{
+    
+   public static async Task<Connection<Doc>> GetDocumentsAsync(
+        [Parent] Project project,
+        IDocumentByProjectIdsDataLoader dataloader,
+        PagingArguments pagingArguments,
+        CancellationToken token)
+    {
+        var page = await dataloader
+            .With(pagingArguments)
+            .LoadAsync(project.Id, token);
+        return page.ToConnection();
     }
 }
 
