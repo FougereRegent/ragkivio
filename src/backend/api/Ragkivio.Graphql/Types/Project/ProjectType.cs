@@ -37,25 +37,25 @@ public sealed class ProjectType : ObjectType<Project>
 
         descriptor.Field("documents")
             .ParentRequires<Project>(p => p.Id)
-            .UsePaging<DocumentType>()
-            .ResolveWith<ProjectResolver>(r => ProjectResolver.GetDocumentsAsync(default, default, default, default));
+            .UsePaging<DocumentType>(options: GraphqlOptions.DefaultPaggingOptions)
+            .ResolveWith<ProjectResolver>(r => ProjectResolver.GetDocumentsAsync(default!, default!, default, default));
     }
-    
+
 }
 
 public class ProjectResolver
 {
-    
-   public static async Task<Connection<Doc>> GetDocumentsAsync(
-        [Parent] Project project,
-        IDocumentByProjectIdsDataLoader dataloader,
-        PagingArguments pagingArguments,
-        CancellationToken token)
+
+    public static async Task<Connection<Doc>> GetDocumentsAsync(
+         [Parent] Project project,
+         IDocumentByProjectIdsDataLoader dataloader,
+         PagingArguments pagingArguments,
+         CancellationToken token)
     {
         var page = await dataloader
             .With(pagingArguments)
             .LoadAsync(project.Id, token);
-        return page.ToConnection();
+        return page!.ToConnection();
     }
 }
 

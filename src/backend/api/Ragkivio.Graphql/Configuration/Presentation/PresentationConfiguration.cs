@@ -54,6 +54,11 @@ public static class PresentationConfiguration
                 .AddFiltering()
                 .AddSorting()
                 .AddPagingArguments()
+                .ModifyCostOptions(opts =>
+                {
+                    opts.MaxFieldCost = 10_000;
+                    opts.MaxTypeCost = 10_000;
+                })
                 .ModifyRequestOptions(opts =>
                 {
                     opts.IncludeExceptionDetails = true;

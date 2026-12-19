@@ -11,7 +11,7 @@ public static class ProjectQuery
         {
             descriptor.Field("projects")
                 .Use<CurrentUserMiddleware>()
-                .UsePaging()
+                .UsePaging(options: GraphqlOptions.DefaultPaggingOptions)
                 .UseFiltering()
                 .UseSorting()
                 .Resolve(ctx =>

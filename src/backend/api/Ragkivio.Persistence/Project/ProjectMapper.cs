@@ -23,6 +23,8 @@ internal static partial class ProjectMapper
     [MapProperty(nameof(ProjectDomain.Color), nameof(ProjectPersistence.Color), Use = nameof(MapColorHex))]
     public static partial ProjectPersistence ToPersistence(ProjectDomain project);
 
+    [MapperIgnoreSource(nameof(ProjectPersistence.Documents))]
+    [MapperIgnoreTarget(nameof(ProjectDomain.Documents))]
     public static partial IQueryable<ProjectDomain> ProjectToDomain(this IQueryable<ProjectPersistence> projects);
 
 

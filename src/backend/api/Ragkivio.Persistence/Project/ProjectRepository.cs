@@ -15,12 +15,6 @@ internal sealed class ProjectRepository : GenericRepository<ProjectPersistence, 
 
     }
 
-    protected override IQueryable<ProjectPersistence> InternalGetAll()
-    {
-        return base.InternalGetAll()
-            .Include(pre => pre.Documents);
-    }
-
     public override async Task<ProjectDomain?> GetByIdAsync(Guid id, CancellationToken token = default(CancellationToken))
     {
         var result = await _dbSet.Include(pre => pre.Documents)
