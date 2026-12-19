@@ -62,13 +62,13 @@ internal sealed class ProjectRepository : GenericRepository<ProjectPersistence, 
 
         var entityPersistence = await _dbSet.FindAsync([entity.Id], token);
         ArgumentNullException.ThrowIfNull(entityPersistence);
-        
-        foreach (var doc in  entity.Documents)
+
+        foreach (var doc in entity.Documents)
         {
             var document = await _context.Documents.FindAsync([doc.Id], token);
-            if(document is not null) entityPersistence.Documents.Add(document);
+            if (document is not null) entityPersistence.Documents.Add(document);
         }
-        
+
         HydratePersistenceEntity(entity, entityPersistence);
         return entityPersistence;
     }
@@ -98,5 +98,13 @@ internal sealed class ProjectRepository : GenericRepository<ProjectPersistence, 
             var persistenceEntity = persistenceEntities[project.Id];
             HydrateDomainEntity(persistenceEntity, project);
         }
+    }
+
+    public async Task<Dictionary<Guid, List<ProjectDomain>>> GetProjectsByDocumentIds(IReadOnlyList<Guid> ids, CancellationToken token)
+    {
+        var result = await _context.Documents
+            .Where(pre => ids.Contains(pre.Id))
+            .ToDictionaryAsync(pre => pre.Id, pre => ToDomain(pre.Projects).ToList(), token);
+        return result;
     }
 }

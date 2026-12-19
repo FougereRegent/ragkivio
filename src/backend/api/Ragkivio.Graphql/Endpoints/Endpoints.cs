@@ -9,6 +9,7 @@ public static class EndpointsConfiguration
         public RouteGroupBuilder MapEndpoints()
         {
             group.AddEndpointFilter<UserProviderFilter>();
+            group.MapDocuments();
             return group;
         }
     }

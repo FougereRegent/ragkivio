@@ -143,4 +143,6 @@ internal sealed class DocumentService : IDocumentService
         return fileName.Substring(lastIndex + 1);
     }
 
+    public IQueryable<Document> GetAll() =>
+        _documentRepository.GetAll();
 }

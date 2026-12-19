@@ -9,8 +9,13 @@ public static class DocumentsEndpoints
     {
         public RouteGroupBuilder MapDocuments()
         {
-            var documentGroup = group.MapGroup("/document");
-            documentGroup.MapGet("/{id:guid}", HandleAsync);
+            var documentGroup = group.MapGroup("/document")
+                .WithDisplayName("Document")
+                .WithDescription("This group is used to handle some request about document");
+            documentGroup.MapGet("/{id:guid}", HandleAsync)
+                .WithDisplayName("Download a file by id")
+                .WithDescription("You can use this endpoint to download file. Pass guid in route parameter")
+                .Produces<Stream>(200);
             return group;
         }
     }
