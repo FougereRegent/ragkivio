@@ -2,6 +2,7 @@
 
 namespace Ragkivio.Graphql.Types;
 
+using Ragkivio.Graphql.Types.Document;
 using Ragkivio.Graphql.Types.Project;
 using User;
 
@@ -15,6 +16,7 @@ public class QueryType : ObjectType<Query>
     {
         descriptor.Authorize();
         descriptor.Me()
-            .Projects();
+            .Projects()
+            .Documents();
     }
 }

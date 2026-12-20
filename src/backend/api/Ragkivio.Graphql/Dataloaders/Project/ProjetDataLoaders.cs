@@ -7,6 +7,6 @@ internal static class ProjectDataLoaders
     [DataLoader(ServiceScope = DataLoaderServiceScope.OriginalScope)]
     public static async Task<Dictionary<Guid, List<Project>>> GetProjectsByDocumentsIds(IReadOnlyList<Guid> ids, [Service] IProjectRepository projectRepository, CancellationToken token)
     {
-        throw new NotImplementedException();
+        return await projectRepository.GetProjectsByDocumentIds(ids, token);
     }
 }

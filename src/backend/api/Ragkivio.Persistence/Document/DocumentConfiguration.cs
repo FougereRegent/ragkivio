@@ -1,7 +1,9 @@
+namespace Ragkivio.Persistence.Document;
+
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Ragkivio.Domain.Project;
 
-namespace Ragkivio.Persistence.Document;
 
 internal sealed class DocumentConfiguration : IEntityTypeConfiguration<Document>
 {
@@ -41,6 +43,9 @@ internal sealed class DocumentConfiguration : IEntityTypeConfiguration<Document>
 
         builder.HasIndex(pre => new { pre.TenantId, pre.Title })
             .IsUnique();
+
+        builder.HasMany(pre => pre.Projects)
+            .WithMany(prj => prj.Documents);
 
         builder.HasIndex(pre => new { pre.CheckSum, pre.TenantId });
     }
